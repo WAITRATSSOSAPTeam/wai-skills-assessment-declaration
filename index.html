@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>William Angliss Institute - TRA TSS & OSAP Skills Assessment Declaration</title>
+  
+  <link href="https://fonts.googleapis.com/css2?family=Calibri:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* ====================== STYLES ====================== */
+    body {
+      font-family: 'Calibri', system-ui, -apple-system, sans-serif;
+      background: #f4f6f9;
+      margin: 0;
+      padding: 20px;
+      color: #333;
+      font-size: 16px;
+      line-height: 1.6;
+    }
+    .form-container {
+      background: white;
+      max-width: 820px;
+      margin: 0 auto;
+      border-radius: 16px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+      overflow: hidden;
+    }
+    .header {
+      background: #f8f9fa;
+      padding: 40px 30px 25px;
+      text-align: center;
+      border-bottom: 1px solid #eee;
+    }
+    .header img { max-width: 280px; margin-bottom: 20px; }
+    h1 {
+      color: #1f2a44;
+      font-size: 27px;
+      margin: 0;
+      font-weight: 700;
+    }
+    .content { padding: 40px 35px; }
+
+    table { width: 100%; border-collapse: collapse; }
+    td { padding: 14px 0; vertical-align: top; }
+
+    label { font-weight: 600; display: block; margin-bottom: 6px; color: #222; }
+    input, select {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid #c0c0c0;
+      border-radius: 8px;
+      font-size: 16px;
+      box-sizing: border-box;
+    }
+    input:focus, select:focus { border-color: #EA7137; outline: none; }
+    .required { color: #d32f2f; }
+
+    .radio-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 30px;
+      margin-top: 8px;
+    }
+    .radio-group label {
+      font-weight: normal;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .declaration-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 20px 0;
+    }
+    .declaration-table td {
+      padding: 10px 0;
+      border-bottom: 1px solid #eee;
+    }
+    .declaration-table td:last-child { border-bottom: none; }
+
+    button[type="submit"] {
+      background: #EA7137;
+      color: white;
+      padding: 16px 30px;
+      font-size: 18px;
+      font-weight: 700;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      width: 100%;
+      margin-top: 30px;
+    }
+    button[type="submit"]:hover { background: #d15f2a; }
+
+    .clear-btn {
+      background: #f0f0f0;
+      color: #444;
+      padding: 8px 16px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    #successMessage {
+      display: none;
+      text-align: center;
+      margin-top: 30px;
+      padding: 40px 20px;
+      background: #e6f4ea;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+      border-radius: 12px;
+    }
+    canvas {
+      border: 2px solid #ddd;
+      border-radius: 8px;
+      background: #fff;
+      max-width: 100%;
+      touch-action: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="form-container">
+    <div class="header">
+      <img src="https://www.angliss.edu.au/siteassets/international/tra_skills_assessment/logo/wai-logo-85-years_big.png" 
+           alt="William Angliss Institute" loading="lazy">
+      <h1>TRA TSS & OSAP Skills Assessment Declaration Form</h1>
+    </div>
+
+    <div class="content">
+      <form id="assessmentForm">
+        <table>
+          <tr><td>
+            <label>Applicant Full Name <span class="required">*</span></label>
+            <input type="text" id="fullName" placeholder="e.g. Amy Yip" required>
+          </td></tr>
+          <tr><td>
+            <label>Applicant Email Address <span class="required">*</span></label>
+            <input type="email" id="email" placeholder="e.g. amy.yip@gmail.com" required>
+          </td></tr>
+
+          <tr><td>
+            <label>Assessment Type <span class="required">*</span></label>
+            <div class="radio-group">
+              <label><input type="radio" name="assessmentType" value="Face-to-Face Interview" required> Face-to-Face Interview</label>
+              <label><input type="radio" name="assessmentType" value="Online Interview"> Online Interview</label>
+            </div>
+          </td></tr>
+
+          <tr><td>
+            <label>Assessment Date <span class="required">*</span></label>
+            <input type="date" id="assessDate" required>
+          </td></tr>
+
+          <tr><td>
+            <label>Location <span class="required">*</span></label>
+            <select id="location" required>
+              <option value="">-- Please select --</option>
+              <option value="Melbourne Campus">William Angliss Institute – Melbourne Campus</option>
+              <option value="Regus">Regus Center</option>
+              <option value="Other">Other Location</option>
+            </select>
+          </td></tr>
+
+          <tr id="otherLocationRow" style="display:none;">
+            <td>
+              <label>Enter Location Details <span class="required">*</span></label>
+              <input type="text" id="otherLocation" placeholder="Full residential address or Regus Centre Address">
+            </td>
+          </tr>
+
+          <tr><td>
+            <label>Select Assessor <span class="required">*</span></label>
+            <select id="assessor" required></select>
+          </td></tr>
+
+          <tr><td>
+            <label>Select Administrator/Invigilator <span class="required" id="adminLabel">*</span></label>
+            <select id="admin" required></select>
+          </td></tr>
+        </table>
+
+        <h2 style="margin: 40px 0 15px 0; color:#1f2a44;">Applicant Declaration</h2>
+        
+        <div class="declaration-box">
+          <table class="declaration-table">
+            <tr>
+              <td colspan="2">
+                I, <strong id="nameDisplay">________________</strong>, solemnly declare on 
+                <strong id="declDateDisplay">____________</strong> that:
+              </td>
+            </tr>
+            <tr>
+              <td colspan="2">
+                <ul>
+                  <li>I attended the Technical Interview today.</li>
+                  <li>The assessment was conducted in a fair and impartial manner.</li>
+                  <li>All information, documents, and evidence I have provided are true, accurate, and complete.</li>
+                </ul>
+              </td>
+            </tr>
+            <tr>
+              <td style="width:30px; vertical-align:top; padding-top:6px;">
+                <input type="checkbox" id="eSign" required>
+              </td>
+              <td>
+                <label for="eSign" style="font-weight:600; cursor:pointer;">
+                  By ticking this box, I electronically sign this declaration. I understand that providing false or misleading information may result in cancellation of my skills assessment application and possible reporting to relevant authorities.
+                </label>
+              </td>
+            </tr>
+            <tr>
+              <td colspan="2" style="padding-top:15px;">
+                <strong>Signed:</strong> <span id="nameDisplay2">________________</span><br>
+                <strong>Date:</strong> <span id="declDateDisplay2">____________</span>
+              </td>
+            </tr>
+          </table>
+        </div>
+
+        <div style="margin:30px 0;">
+          <label><strong>Pen Signature (optional)</strong></label><br>
+          <canvas id="signaturePad" width="720" height="200"></canvas><br><br>
+          <button type="button" class="clear-btn" onclick="clearSignature()">Clear Signature</button>
+        </div>
+
+        <button type="submit">Submit My Declaration</button>
+      </form>
+
+      <div id="successMessage">
+        <h2>Thank you!</h2>
+        <p>Your declaration has been submitted successfully.</p>
+        <p><strong>Your email client has been opened with the completed declaration.</strong></p>
+        <p>You will be redirected shortly...</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ====================== DROPDOWN DATA ======================
+    const assessors = [
+      {name: "Lin Lao Beh - TRA Skills Assessor"},
+      {name: "Udo Eichelmann - TRA Skills Assessor"},
+      {name: "Saurabh Uppal - TRA Skills Assessor"},
+      {name: "Lei Shang - TRA Skills Assessor"},
+      {name: "Joshua John - TRA Skills Assessor"}
+    ];
+
+    const admins = [
+      {name: "Not Applicable - Face-to-Face Interview"},
+      {name: "Mai Vu - TRA TSS & OSAP Invigilator"},
+      {name: "Jennifer Ma - TRA TSS & OSAP Invigilator"},
+      {name: "Emily Cheong - TRA TSS & OSAP Invigilator"},
+      {name: "Daniel Chee - TRA TSS & OSAP Invigilator"}
+    ];
+
+    function populateSelect(id, list) {
+      const select = document.getElementById(id);
+      select.innerHTML = '<option value="">-- Please select --</option>';
+      list.forEach(item => {
+        const opt = document.createElement('option');
+        opt.value = item.name;
+        opt.textContent = item.name;
+        select.appendChild(opt);
+      });
+    }
+
+    populateSelect('assessor', assessors);
+    populateSelect('admin', admins);
+
+    // ====================== FORM BEHAVIOUR ======================
+    // Toggle Administrator requirement based on Assessment Type
+    document.querySelectorAll('input[name="assessmentType"]').forEach(radio => {
+      radio.addEventListener('change', function() {
+        const isOnline = this.value === "Online Interview";
+        document.getElementById('adminLabel').textContent = isOnline ? "*" : "";
+        document.getElementById('admin').required = isOnline;
+        if (!isOnline) document.getElementById('admin').value = "Not Applicable - Face-to-Face Interview";
+      });
+    });
+
+    // Show/hide Other Location field
+    document.getElementById('location').addEventListener('change', function() {
+      document.getElementById('otherLocationRow').style.display = 
+        (this.value === 'Other' || this.value === 'Regus') ? 'table-row' : 'none';
+    });
+
+    // Live name display in declaration
+    document.getElementById('fullName').addEventListener('input', function() {
+      const name = this.value.trim() || '________________';
+      document.getElementById('nameDisplay').textContent = name;
+      document.getElementById('nameDisplay2').textContent = name;
+    });
+
+    // Auto set current date
+    function setDeclarationDate() {
+      const todayStr = new Date().toLocaleDateString('en-AU', {day:'numeric', month:'long', year:'numeric'});
+      document.getElementById('declDateDisplay').textContent = todayStr;
+      document.getElementById('declDateDisplay2').textContent = todayStr;
+      
+      const dateInput = document.getElementById('assessDate');
+      if (!dateInput.value) dateInput.value = new Date().toISOString().split('T')[0];
+    }
+    setDeclarationDate();
+
+    // ====================== SIGNATURE PAD ======================
+    const canvas = document.getElementById('signaturePad');
+    const ctx = canvas.getContext('2d');
+    let drawing = false;
+
+    function start(e) { drawing = true; draw(e); }
+    function end() { drawing = false; ctx.beginPath(); }
+    function draw(e) {
+      if (!drawing) return;
+      const rect = canvas.getBoundingClientRect();
+      const x = (e.clientX || (e.touches && e.touches[0].clientX)) - rect.left;
+      const y = (e.clientY || (e.touches && e.touches[0].clientY)) - rect.top;
+      ctx.lineWidth = 3; 
+      ctx.lineCap = 'round'; 
+      ctx.strokeStyle = '#1f2a44';
+      ctx.lineTo(x, y); 
+      ctx.stroke(); 
+      ctx.beginPath(); 
+      ctx.moveTo(x, y);
+    }
+
+    canvas.addEventListener('mousedown', start);
+    canvas.addEventListener('mousemove', draw);
+    canvas.addEventListener('mouseup', end);
+    canvas.addEventListener('mouseout', end);
+    canvas.addEventListener('touchstart', start);
+    canvas.addEventListener('touchmove', draw);
+    canvas.addEventListener('touchend', end);
+
+    window.clearSignature = () => ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // ====================== FORM SUBMIT ======================
+    document.getElementById('assessmentForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      const assessType = document.querySelector('input[name="assessmentType"]:checked')?.value || "";
+      const adminValue = document.getElementById('admin').value;
+
+      // Validation: Prevent "Not Applicable" for Online Interview
+      if (assessType === "Online Interview" && adminValue.includes("Not Applicable")) {
+        alert("For Online Interview, please select a valid Administrator/Invigilator.");
+        return;
+      }
+
+      if (!document.getElementById('assessor').value) {
+        alert("Please select Assessor.");
+        return;
+      }
+
+      const name = document.getElementById('fullName').value.trim();
+      const declDate = document.getElementById('declDateDisplay').textContent;
+      const assessorName = document.getElementById('assessor').value;
+      const adminName = document.getElementById('admin').value;
+
+      // Subject with both Assessor and Administrator
+      let subject = `TRA TSS & OSAP Skills Assessment Declaration Submitted By ${name} - ${assessorName}`;
+      if (adminName && !adminName.includes("Not Applicable")) {
+        subject += ` & ${adminName}`;
+      }
+
+      const body = `TRA TSS & OSAP Skills Assessment Declaration\n\n` +
+                   `Applicant Name: ${name}\n` +
+                   `Email: ${document.getElementById('email').value}\n` +
+                   `Assessment Type: ${assessType}\n` +
+                   `Assessment Date: ${declDate}\n` +
+                   `Declaration Date: ${declDate}\n` +
+                   `Location: ${document.getElementById('location').options[document.getElementById('location').selectedIndex].text}\n` +
+                   `Other Location: ${document.getElementById('otherLocation').value || 'N/A'}\n` +
+                   `Assessor: ${assessorName}\n` +
+                   `Administrator/Invigilator: ${adminName}\n\n` +
+                   `Applicant Declaration\n` +
+                   `I, ${name}, solemnly declare on ${declDate} that:\n\n` +
+                   `• I attended the Technical Interview today.\n` +
+                   `• The assessment was conducted in a fair and impartial manner.\n` +
+                   `• All information, documents, and evidence I have provided are true, accurate, and complete.\n\n` +
+                   `By ticking this box, I electronically sign this declaration. I understand that providing false or misleading information may result in cancellation of my skills assessment application and possible reporting to relevant authorities.\n\n` +
+                   `Signed: ${name}\n` +
+                   `Date: ${declDate}\n\n` +
+                   `Declaration electronically signed.`;
+
+      const mailtoLink = `mailto:skills.assessment@angliss.edu.au?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+
+      window.location.href = mailtoLink;
+
+      // Show Success Message
+      document.getElementById('assessmentForm').style.display = 'none';
+      document.getElementById('successMessage').style.display = 'block';
+
+      // Redirect after 3 seconds
+      setTimeout(() => {
+        window.location.href = "https://www.angliss.edu.au/industry/tra-tss-osap-skills-assessment";
+      }, 3000);
+    });
+  </script>
+</body>
+</html>
