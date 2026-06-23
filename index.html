@@ -7,6 +7,7 @@
  
   <link href="https://fonts.googleapis.com/css2?family=Calibri:wght@400;600;700&display=swap" rel="stylesheet">
   <style>
+    /* ====================== STYLES ====================== */
     body {
       font-family: 'Calibri', system-ui, -apple-system, sans-serif;
       background: #f4f6f9;
@@ -73,6 +74,7 @@
       border-bottom: 1px solid #eee;
     }
     .declaration-table td:last-child { border-bottom: none; }
+
     button[type="submit"] {
       background: #EA7137;
       color: white;
@@ -84,8 +86,25 @@
       cursor: pointer;
       width: 100%;
       margin-top: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
     button[type="submit"]:hover { background: #d15f2a; }
+    button[type="submit"]:disabled { background: #999; cursor: not-allowed; }
+
+    .spinner {
+      display: none;
+      width: 22px;
+      height: 22px;
+      border: 3px solid rgba(255,255,255,0.3);
+      border-top: 3px solid #fff;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin-right: 10px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
     .clear-btn {
       background: #f0f0f0;
       color: #444;
@@ -99,10 +118,10 @@
       display: none;
       text-align: center;
       margin-top: 30px;
-      padding: 40px 20px;
+      padding: 40px 30px;
       background: #e6f4ea;
       color: #155724;
-      border: 1px solid #c3e6cb;
+      border: 2px solid #c3e6cb;
       border-radius: 12px;
     }
     canvas {
@@ -130,7 +149,7 @@
           </td></tr>
           <tr><td>
             <label>Applicant Email Address <span class="required">*</span></label>
-            <input type="email" id="email" placeholder="e.g. amy.yip@gmail.com" required>
+            <input type="email" id="email" placeholder="e.g. loretta.lee@gmail.com" required>
           </td></tr>
           <tr><td>
             <label>Assessment Type <span class="required">*</span></label>
@@ -212,22 +231,38 @@
           <button type="button" class="clear-btn" onclick="clearSignature()">Clear Signature</button>
         </div>
 
-        <button type="submit">Submit My Declaration</button>
+        <button type="submit" id="submitBtn">
+          <span class="spinner" id="spinner"></span>
+          Submit My Declaration
+        </button>
       </form>
 
+      <!-- ====================== SUCCESS MESSAGE ====================== -->
       <div id="successMessage">
-        <h2>Thank you!</h2>
-        <p>Your declaration has been submitted successfully.</p>
+        <h2>Thank you</h2>
+        <p>Your declaration has been prepared successfully.</p>
         <p><strong>Your email client has been opened with the completed declaration.</strong></p>
-        <p>You will be redirected shortly...</p>
+        
+        <div style="background:#fff; padding:20px; border-left:5px solid #EA7137; text-align:left; margin:20px 0;">
+          <strong>Next Step:</strong><br>
+          Please review the information and click Send in your email client.
+        </div>
+
+        <p><strong>Important:</strong> The declaration is not complete until you send the email.</p>
+
+        <button onclick="markAsSent()" style="background:#2e7d32; color:white; padding:14px 28px; font-size:17px; border:none; border-radius:8px; cursor:pointer; margin:15px 8px;">
+          I have sent the email
+        </button>
+
+        <button onclick="copyDeclaration()" class="clear-btn" style="padding:12px 20px;">
+          Copy Full Declaration (Backup)
+        </button>
       </div>
     </div>
   </div>
 
   <script>
-
     // ====================== DROPDOWN DATA ======================
-
     const assessors = [
       {name: "Udo Eichelmann - TRA Skills Assessor", email: "skills.assessment@angliss.edu.au"},
       {name: "Saurabh Uppal - TRA Skills Assessor", email: "skills.assessment@angliss.edu.au"},
@@ -235,7 +270,6 @@
       {name: "John Abblitt - TRA Skills Assessor", email: "skills.assessment@angliss.edu.au"},
       {name: "Joshua John - TRA Skills Assessor", email: "skills.assessment@angliss.edu.au"}
     ];
-
     const admins = [
       {name: "Not Applicable - Face-to-Face Interview"},
       {name: "Mai Vu - TRA TSS & OSAP Invigilator", email: "mai.vu@angliss.edu.au"},
@@ -259,49 +293,38 @@
     populateSelect('admin', admins);
 
     // ====================== FORM BEHAVIOUR ======================
-
-    // Toggle Administrator requirement based on Assessment Type
     document.querySelectorAll('input[name="assessmentType"]').forEach(radio => {
       radio.addEventListener('change', function() {
         const isOnline = this.value === "Online Technical Interview";
         const adminLabel = document.getElementById('adminLabel');
         const adminSelect = document.getElementById('admin');
-
         adminLabel.querySelector('span').textContent = isOnline ? "*" : "";
         adminSelect.required = isOnline;
-
-        if (!isOnline) {
-          adminSelect.value = "";
-        }
+        if (!isOnline) adminSelect.value = "";
       });
     });
 
-    // Show/hide Other Location field
     document.getElementById('location').addEventListener('change', function() {
-      document.getElementById('otherLocationRow').style.display =
+      document.getElementById('otherLocationRow').style.display = 
         (this.value === 'Other' || this.value === 'Regus') ? 'table-row' : 'none';
     });
 
-    // Live name display in declaration
     document.getElementById('fullName').addEventListener('input', function() {
       const name = this.value.trim() || '________________';
       document.getElementById('nameDisplay').textContent = name;
       document.getElementById('nameDisplay2').textContent = name;
     });
 
-    // Auto set current date
     function setDeclarationDate() {
       const todayStr = new Date().toLocaleDateString('en-AU', {day:'numeric', month:'long', year:'numeric'});
       document.getElementById('declDateDisplay').textContent = todayStr;
       document.getElementById('declDateDisplay2').textContent = todayStr;
-     
       const dateInput = document.getElementById('assessDate');
       if (!dateInput.value) dateInput.value = new Date().toISOString().split('T')[0];
     }
     setDeclarationDate();
 
     // ====================== SIGNATURE PAD ======================
-
     const canvas = document.getElementById('signaturePad');
     const ctx = canvas.getContext('2d');
     let drawing = false;
@@ -333,6 +356,8 @@
     window.clearSignature = () => ctx.clearRect(0, 0, canvas.width, canvas.height);
 
     // ====================== FORM SUBMIT ======================
+    const submitBtn = document.getElementById('submitBtn');
+    const spinner = document.getElementById('spinner');
 
     document.getElementById('assessmentForm').addEventListener('submit', function(e) {
       e.preventDefault();
@@ -355,7 +380,6 @@
       const assessorName = document.getElementById('assessor').options[document.getElementById('assessor').selectedIndex].text;
       const adminName = document.getElementById('admin').options[document.getElementById('admin').selectedIndex].text;
 
-      // subject line
       const subject = `TRA TSS & OSAP Skills Assessment Declaration - ${name} (Assessed by ${assessorName})`;
 
       const body = `TRA TSS & OSAP Skills Assessment Declaration\n\n` +
@@ -378,18 +402,55 @@
                    `Date: ${declDate}\n\n` +
                    `Declaration electronically signed.`;
 
-      const mailtoLink = `mailto:${assessorValue}?cc=${document.getElementById('admin').value}&bcc=skills.assessment@angliss.edu.au&subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      // Show loading
+      submitBtn.disabled = true;
+      spinner.style.display = 'inline-block';
 
+      const mailtoLink = `mailto:${assessorValue}?cc=${document.getElementById('admin').value}&bcc=skills.assessment@angliss.edu.au&subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
       window.location.href = mailtoLink;
 
-      // Show Success Message + Auto Redirect
+      // Show Success Message
       document.getElementById('assessmentForm').style.display = 'none';
       document.getElementById('successMessage').style.display = 'block';
-
-      setTimeout(() => {
-        window.location.href = "https://www.angliss.edu.au/industry/tra-tss-osap-skills-assessment";
-      }, 4000);
     });
+
+    // ====================== SUCCESS ACTIONS ======================
+    function markAsSent() {
+      alert("Thank you! Your declaration has been successfully submitted.");
+      window.location.href = "https://www.angliss.edu.au/industry/tra-tss-osap-skills-assessment";
+    }
+
+    function copyDeclaration() {
+      const name = document.getElementById('fullName').value.trim();
+      const declDate = document.getElementById('declDateDisplay').textContent;
+      const assessType = document.querySelector('input[name="assessmentType"]:checked')?.value || "";
+      const assessorName = document.getElementById('assessor').options[document.getElementById('assessor').selectedIndex].text;
+      const adminName = document.getElementById('admin').options[document.getElementById('admin').selectedIndex].text;
+
+      const bodyText = `TRA TSS & OSAP Skills Assessment Declaration\n\n` +
+                       `Applicant Name: ${name}\n` +
+                       `Email: ${document.getElementById('email').value}\n` +
+                       `Assessment Type: ${assessType}\n` +
+                       `Assessment Date: ${declDate}\n` +
+                       `Declaration Date: ${declDate}\n` +
+                       `Location: ${document.getElementById('location').options[document.getElementById('location').selectedIndex].text}\n` +
+                       `Other Location: ${document.getElementById('otherLocation').value || 'N/A'}\n` +
+                       `Assessor: ${assessorName}\n` +
+                       `Administrator/Invigilator: ${adminName}\n\n` +
+                       `Applicant Declaration\n` +
+                       `I, ${name}, solemnly declare on ${declDate} that:\n\n` +
+                       `• I attended the Technical Interview today.\n` +
+                       `• The assessment was conducted in a fair and impartial manner.\n` +
+                       `• All information, documents, and evidence I have provided are true, accurate, and complete.\n\n` +
+                       `By ticking this box, I electronically sign this declaration. I understand that providing false or misleading information may result in cancellation of my skills assessment application and possible reporting to relevant authorities.\n\n` +
+                       `Signed: ${name}\n` +
+                       `Date: ${declDate}\n\n` +
+                       `Declaration electronically signed.`;
+
+      navigator.clipboard.writeText(bodyText).then(() => {
+        alert("Declaration copied to clipboard. You can paste it into a new email or document for your record.");
+      });
+    }
   </script>
 </body>
 </html>
